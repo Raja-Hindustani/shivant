@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif;
+      background: #111827; /* dark background */
+      overflow: hidden;
+      color: white;
+    }
+
+    /* Glass card */
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 40px 50px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: fadeIn 1.5s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    input {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      margin-top: 15px;
+      width: 80%;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #06b6d4, #3b82f6);
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { transform: scale(1.05); }
+
+    h1 {
+      font-size: 45px;
+      margin-bottom: 15px;
+      color: #facc15;
+      text-shadow: 0 0 15px rgba(250,204,21,0.8);
+    }
+
+    p {
+      font-size: 20px;
+      line-height: 1.6;
+      margin-top: 15px;
+      color: #f1f5f9;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Input screen -->
+  <div class="card" id="inputScreen">
+    <h2>🎂 Enter Your Name 🎂</h2>
+    <input type="text" id="username" placeholder="Type your name here...">
+    <br>
+    <button onclick="showSurprise()">Submit</button>
+  </div>
+
+  <!-- Surprise screen (hidden initially) -->
+  <div class="card" id="surpriseScreen" style="display:none;">
+    <h1 id="title"></h1>
+    <p id="message"></p>
+    <audio id="music" src="https://www.bensound.com/bensound-music/bensound-sunny.mp3"></audio>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti"></canvas>
+
+  <script>
+    function showSurprise(){
+      const name = document.getElementById("username").value.trim();
+      if(name==="") {
+        alert("Please enter a name!");
+        return;
+      }
+
+      document.getElementById("inputScreen").style.display = "none";
+      document.getElementById("surpriseScreen").style.display = "block";
+
+      // Personalized text
+      document.getElementById("title").innerText = "Happy Birthday " + name + " 🎉";
+      document.getElementById("message").innerText = 
+        "Dear " + name + ", wishing you a day full of happiness, success and joy. " +
+        "May your year ahead be as bright as your smile! ✨🥳";
+
+      // Play music
+      document.getElementById("music").play();
+    }
+
+    // Simple Confetti Effect
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    const confettiPieces = [];
+    const colors = ["#f87171","#60a5fa","#34d399","#facc15","#e879f9"];
+
+    class Confetti {
+      constructor(x, y, color){
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.size = Math.random()*6+4;
+        this.speedY = Math.random()*3+2;
+        this.speedX = Math.random()*2-1;
+        this.opacity = Math.random()*0.8+0.2;
+      }
+      draw(){
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x,this.y,this.size,this.size);
+        ctx.globalAlpha = 1;
+      }
+      update(){
+        this.y += this.speedY;
+        this.x += this.speedX;
+        if(this.y > canvas.height){
+          this.y = -10;
+          this.x = Math.random()*canvas.width;
+        }
+        this.draw();
+      }
+    }
+
+    function initConfetti(){
+      for(let i=0;i<200;i++){
+        confettiPieces.push(new Confetti(Math.random()*canvas.width, Math.random()*canvas.height, colors[Math.floor(Math.random()*colors.length)]));
+      }
+    }
+
+    function animateConfetti(){
+      requestAnimationFrame(animateConfetti);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      confettiPieces.forEach(p=>p.update());
+    }
+
+    initConfetti();
+    animateConfetti();
+
+    window.addEventListener("resize",()=>{
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    });
+  </script>
+</body>
+</html>
